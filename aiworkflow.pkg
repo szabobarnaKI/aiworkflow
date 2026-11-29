@@ -1,0 +1,26 @@
+v 3
+d aiworkflow. Tools for developing and running Stata code with an AI assistant
+d
+d {cmd:ghpull} downloads updated files from a (private) GitHub repository and
+d reloads the commands; {cmd:ghlog} uploads logs and other files to GitHub;
+d {cmd:ntfy} sends a push notification to a phone when a run finishes;
+d {cmd:alarm} plays a sound on the computer (Windows), even with system sounds off.
+d All use Stata's built-in Java: no git, curl, PowerShell or Python needed.
+d
+d After installing, type {cmd:help aiworkflow}. The runner template is an
+d ancillary file: {cmd:net get aiworkflow} copies it to the working directory.
+d
+d Program by Barna Szabó-Söderberg, Karolinska Institutet (barna.szabo@ki.se)
+d Developed using substantial work from Claude AI (Anthropic), with human supervision.
+d Requires: Stata 16 or later (alarm: Stata 17 or later, Windows)
+d Distribution-Date: 20261129
+f aiworkflow.sthlp
+f ghpull.ado
+f ghpull.sthlp
+f ghlog.ado
+f ghlog.sthlp
+f ntfy.ado
+f ntfy.sthlp
+f alarm.ado
+f alarm.sthlp
+f run_template.do

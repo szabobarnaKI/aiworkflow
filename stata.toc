@@ -1,0 +1,4 @@
+v 3
+d aiworkflow: tools for developing and running Stata code with an AI assistant
+d Program by Barna Szabó-Söderberg
+p aiworkflow ghpull, ghlog, ntfy, alarm: pull from/upload to GitHub, phone and sound notifications
