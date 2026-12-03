@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.0.0  26nov2026}{...}
+{* *! version 1.0.1  03dec2026}{...}
 {vieweralsosee "ghlog" "help ghlog"}{...}
 {vieweralsosee "aiworkflow" "help aiworkflow"}{...}
 {title:Title}
@@ -144,7 +144,7 @@ Barna Szabó-Söderberg{break}
 {ul:barna.szabo@ki.se}
 {p_end}
 
-{pstd}Uses Stata's built-in Java (version 16 or later).{p_end}
+{pstd}Uses Stata's built-in Java (Stata 17 or later).{p_end}
 
 
 {title:AI disclosure}

@@ -1,11 +1,11 @@
-*! version 1.0.0  26nov2026
+*! version 1.0.1  03dec2026
 *! ghpull: download updated files from a (private) GitHub repository,
 *!         overwrite the local copies, optionally reload ados and run a do-file
 *! Uses Stata's built-in Java (no PowerShell, Python or git needed);
 *! companion of ghlog (same token: GHLOG_TOKEN or ~/.ghlog_token)
 
 program define ghpull, rclass
-    version 16.0
+    version 17
     syntax anything(name=specs id="repository path") , REPO(string) ///
         [ DIR(string) BRANCH(string) MATCH(string) RECursive FORCE ///
           RELOAD noMATAclear DO(string) CD TOKENfile(string) ]
@@ -103,6 +103,10 @@ program define ghpull, rclass
     return scalar n_updated   = `ghp_nupd'
     return scalar n_unchanged = `ghp_nsame'
 end
+
+* embedded java: blocks need Stata 17; stop reading here on older Stata so the
+* program's version 17 statement reports the requirement clearly
+if c(stata_version) < 17 exit
 
 java:
 

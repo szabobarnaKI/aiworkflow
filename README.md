@@ -6,9 +6,9 @@ Code written by an AI assistant goes to a GitHub repository; `ghpull` brings it 
 
 | Command | Version | What it does |
 |---|---|---|
-| `ghpull` | 1.0.0 | download updated files from a (private) GitHub repository, reload the commands, optionally run a do-file |
-| `ghlog`  | 1.0.1 | upload a log, or any other file, to a GitHub repository |
-| `ntfy`   | 1.0.0 | send a push notification to your phone through [ntfy](https://ntfy.sh) |
+| `ghpull` | 1.0.1 | download updated files from a (private) GitHub repository, reload the commands, optionally run a do-file |
+| `ghlog`  | 1.0.2 | upload a log, or any other file, to a GitHub repository |
+| `ntfy`   | 1.0.1 | send a push notification to your phone through [ntfy](https://ntfy.sh) |
 | `alarm`  | 2.1.0 | play a sound on the computer, even when Windows system sounds are off |
 
 All four use Stata's built-in Java, so you don't need git, curl, PowerShell or Python.
@@ -31,7 +31,7 @@ Then type `help aiworkflow`.
 
 If you copied `ghpull`, `ghlog`, `ntfy` or `alarm` into your PERSONAL folder earlier, delete those copies: Stata searches PERSONAL before PLUS, so it would keep using them. `which ghpull` shows which file is used.
 
-Requires Stata 16 or later (`alarm`: Stata 17 or later on Windows).
+Requires Stata 17 or later (`alarm`: Windows only).
 
 ## One-time setup
 

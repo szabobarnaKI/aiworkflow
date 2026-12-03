@@ -1,9 +1,9 @@
-*! version 1.0.1  08nov2026
+*! version 1.0.2  03dec2026
 *! ghlog: upload a file (e.g. a Stata log) to a GitHub repository
 *! Uses Stata's built-in Java (no PowerShell, Python or git needed)
 
 program define ghlog, rclass
-    version 16.0
+    version 17
     syntax using/ , REPO(string) [ PATH(string) BRANCH(string) ///
         MESSAGE(string) TOKENfile(string) REPLACE ]
 
@@ -39,6 +39,10 @@ program define ghlog, rclass
     return local path     `"`ghl_repopath'"'
     return local repo     `"`repo'"'
 end
+
+* embedded java: blocks need Stata 17; stop reading here on older Stata so the
+* program's version 17 statement reports the requirement clearly
+if c(stata_version) < 17 exit
 
 java:
 

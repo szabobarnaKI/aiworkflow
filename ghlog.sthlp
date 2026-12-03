@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.0.1  29nov2026}{...}
+{* *! version 1.0.2  03dec2026}{...}
 {vieweralsosee "ghpull" "help ghpull"}{...}
 {vieweralsosee "aiworkflow" "help aiworkflow"}{...}
 {title:Title}

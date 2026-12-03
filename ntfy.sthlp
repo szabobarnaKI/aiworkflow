@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.0.2  23nov2026}{...}
+{* *! version 1.0.3  03dec2026}{...}
 {vieweralsosee "aiworkflow" "help aiworkflow"}{...}
 {viewerjumpto "Syntax" "ntfy##syntax"}{...}
 {viewerjumpto "Description" "ntfy##description"}{...}

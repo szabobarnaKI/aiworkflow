@@ -12,8 +12,8 @@ d ancillary file: {cmd:net get aiworkflow} copies it to the working directory.
 d
 d Program by Barna Szabó-Söderberg, Karolinska Institutet (barna.szabo@ki.se)
 d Developed using substantial work from Claude AI (Anthropic), with human supervision.
-d Requires: Stata 16 or later (alarm: Stata 17 or later, Windows)
-d Distribution-Date: 20261129
+d Requires: Stata 17 or later (alarm: also Windows)
+d Distribution-Date: 20261203
 f aiworkflow.sthlp
 f ghpull.ado
 f ghpull.sthlp

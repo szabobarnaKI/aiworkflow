@@ -1,9 +1,9 @@
-*! version 1.0.0  15nov2026
+*! version 1.0.1  03dec2026
 *! ntfy: send a push notification to an ntfy topic (https://ntfy.sh)
 *! Uses Stata's built-in Java (no curl, PowerShell or shell window needed)
 
 program define ntfy, rclass
-    version 16.0
+    version 17
     syntax anything(name=msg id="message" everything) , Topic(string) ///
         [ TItle(string) PRiority(integer 3) TAgs(string) CLick(string) ///
           SERVer(string) STRict ]
@@ -56,6 +56,10 @@ program define ntfy, rclass
     }
     di as txt "(ntfy: notification sent to topic " as res `"`topic'"' as txt ")"
 end
+
+* embedded java: blocks need Stata 17; stop reading here on older Stata so the
+* program's version 17 statement reports the requirement clearly
+if c(stata_version) < 17 exit
 
 java:
 
