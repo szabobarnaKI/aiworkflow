@@ -6,10 +6,10 @@ Code written by an AI assistant goes to a GitHub repository; `ghpull` brings it 
 
 | Command | Version | What it does |
 |---|---|---|
-| `ghpull` | 1.0.1 | download updated files from a (private) GitHub repository, reload the commands, optionally run a do-file |
-| `ghlog`  | 1.0.2 | upload a log, or any other file, to a GitHub repository |
-| `ntfy`   | 1.0.1 | send a push notification to your phone through [ntfy](https://ntfy.sh) |
-| `alarm`  | 2.1.0 | play a sound on the computer, even when Windows system sounds are off |
+| `ghpull` | 1.1.0 | download updated files from a (private) GitHub repository, reload the commands, optionally run a do-file |
+| `ghlog`  | 1.1.0 | upload a log, or any other file, to a GitHub repository |
+| `ntfy`   | 1.1.0 | send a push notification to your phone through [ntfy](https://ntfy.sh) |
+| `alarm`  | 2.2.0 | play a sound on the computer, even when Windows system sounds are off |
 
 All four use Stata's built-in Java, so you don't need git, curl, PowerShell or Python.
 
@@ -31,7 +31,13 @@ Then type `help aiworkflow`.
 
 If you copied `ghpull`, `ghlog`, `ntfy` or `alarm` into your PERSONAL folder earlier, delete those copies: Stata searches PERSONAL before PLUS, so it would keep using them. `which ghpull` shows which file is used.
 
-Requires Stata 17 or later (`alarm`: Windows only).
+Requires Stata 16 or later (`alarm`: Windows only).
+
+### Stata 16 compatibility (assumed, not confirmed)
+
+On Stata 17 and later the commands run their Java code from the embedded `java:` blocks of the ado-files. Stata 16 has no embedded Java, so there they call the same Java code from the plugin `aiworkflow.jar` (installed with the package) through `javacall`. This route was tested on Stata 19 by forcing it, but not on a Stata 16 installation. Feedback on whether the commands work on Stata 16, or what goes wrong there, is much appreciated: barna.szabo@ki.se.
+
+On Windows, Stata keeps `aiworkflow.jar` locked once a command has used it, so updating or uninstalling the package can fail with error 608. Type `discard` first, or restart Stata.
 
 ## One-time setup
 
@@ -83,6 +89,8 @@ See `help ghpull`, `help ghlog`, `help ntfy` and `help alarm` for all options an
 - `ghpull`, `ghlog`, `ntfy`, `alarm`: `.ado` and `.sthlp` files for each command
 - `aiworkflow.sthlp`: overview help file
 - `run_template.do`: runner template (ancillary; get it with `net get`)
+- `aiworkflow.jar`: Java plugin used on Stata 16 only (built from the ado-files' `java:` blocks, Java 8 bytecode; the build file `aiworkflow-jar.txt` inside lists the source versions)
+- `jar/AwProbe.java`: source of the jar's one extra class (diagnostics); all other classes come from the `java:` blocks
 - `aiworkflow.pkg`, `stata.toc`: package files for `net install`
 
 ## AI disclosure

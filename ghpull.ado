@@ -1,16 +1,16 @@
-*! version 1.0.1  03dec2026
+*! version 1.1.0  03dec2026
 *! ghpull: download updated files from a (private) GitHub repository,
 *!         overwrite the local copies, optionally reload ados and run a do-file
 *! Uses Stata's built-in Java (no PowerShell, Python or git needed);
 *! companion of ghlog (same token: GHLOG_TOKEN or ~/.ghlog_token)
 
 program define ghpull, rclass
-    version 17
+    version 16
     syntax anything(name=specs id="repository path") , REPO(string) ///
         [ DIR(string) BRANCH(string) MATCH(string) RECursive FORCE ///
           RELOAD noMATAclear DO(string) CD TOKENfile(string) ]
 
-    di as txt "ghpull version 1.0.0"
+    di as txt "ghpull version 1.1.0"
 
     * --- checks ---------------------------------------------------------
     if !regexm(`"`repo'"', "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$") {
@@ -46,12 +46,43 @@ program define ghpull, rclass
     local ghp_mlib    "0"
     local ghp_self    "0"
 
-    java: GhPull.run();
+    * Java: embedded java: block on Stata 17+; on Stata 16 the same class from
+    * aiworkflow.jar via javacall ($AIWORKFLOW_SIMVERSION simulates a version)
+    local awv = c(stata_version)
+    if "$AIWORKFLOW_SIMVERSION" != "" local awv = real("$AIWORKFLOW_SIMVERSION")
+    if `awv' < 17 {
+        capture findfile aiworkflow.jar
+        if _rc {
+            di as err "ghpull: Stata 16 needs the Java plugin aiworkflow.jar on the adopath;"
+            di as err "reinstall the package: net install aiworkflow, from(...) replace"
+            exit 601
+        }
+        else {
+            capture noisily javacall GhPull run16, jars(aiworkflow.jar)
+            if _rc {
+                local rc = _rc
+                di as err "ghpull: the Java plugin aiworkflow.jar could not be run (rc `rc')"
+                exit `rc'
+            }
+        }
+    }
+    else {
+        java: GhPull.run();
+    }
     if `ghp_rc' != 0 exit `ghp_rc'
 
     di as txt "ghpull: " as res `ghp_nnew' as txt " new, " ///
         as res `ghp_nupd' as txt " updated, " ///
         as res `ghp_nsame' as txt " unchanged in " as res `"`ghp_absdir'"'
+    * a Java plugin (.jar) keeps its old classes until discard (awjar J07)
+    local jarupd 0
+    foreach f of local ghp_changed {
+        if lower(substr(`"`f'"', -4, .)) == ".jar" local jarupd 1
+    }
+    if `jarupd' {
+        di as txt "(note: a .jar file was updated; Java plugins called with {cmd:javacall}" ///
+            " use the new version after {cmd:discard})"
+    }
     if `ghp_self' {
         di as txt "(note: ghpull.ado itself was updated; it is used from the next" ///
             " call after {cmd:program drop ghpull})"
@@ -104,8 +135,8 @@ program define ghpull, rclass
     return scalar n_unchanged = `ghp_nsame'
 end
 
-* embedded java: blocks need Stata 17; stop reading here on older Stata so the
-* program's version 17 statement reports the requirement clearly
+* embedded java: blocks need Stata 17; Stata 16 stops reading here and uses the
+* same class from aiworkflow.jar (javacall, see the program above)
 if c(stata_version) < 17 exit
 
 java:

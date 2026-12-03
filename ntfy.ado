@@ -1,9 +1,9 @@
-*! version 1.0.1  03dec2026
+*! version 1.1.0  03dec2026
 *! ntfy: send a push notification to an ntfy topic (https://ntfy.sh)
 *! Uses Stata's built-in Java (no curl, PowerShell or shell window needed)
 
 program define ntfy, rclass
-    version 17
+    version 16
     syntax anything(name=msg id="message" everything) , Topic(string) ///
         [ TItle(string) PRiority(integer 3) TAgs(string) CLick(string) ///
           SERVer(string) STRict ]
@@ -38,7 +38,28 @@ program define ntfy, rclass
     local ntfy_err      ""
     local ntfy_rc       "677"
 
-    java: NtfySend.run();
+    * Java: embedded java: block on Stata 17+; on Stata 16 the same class from
+    * aiworkflow.jar via javacall ($AIWORKFLOW_SIMVERSION simulates a version)
+    local awv = c(stata_version)
+    if "$AIWORKFLOW_SIMVERSION" != "" local awv = real("$AIWORKFLOW_SIMVERSION")
+    if `awv' < 17 {
+        capture findfile aiworkflow.jar
+        if _rc {
+            local ntfy_rc "601"
+            local ntfy_err "Stata 16: Java plugin aiworkflow.jar not found on the adopath"
+        }
+        else {
+            capture noisily javacall NtfySend run16, jars(aiworkflow.jar)
+            local jrc = _rc
+            if `jrc' {
+                local ntfy_rc "`jrc'"
+                local ntfy_err "Stata 16: Java plugin aiworkflow.jar could not be run"
+            }
+        }
+    }
+    else {
+        java: NtfySend.run();
+    }
 
     return scalar sent = (`ntfy_rc' == 0)
     return scalar rc   = `ntfy_rc'
@@ -57,8 +78,8 @@ program define ntfy, rclass
     di as txt "(ntfy: notification sent to topic " as res `"`topic'"' as txt ")"
 end
 
-* embedded java: blocks need Stata 17; stop reading here on older Stata so the
-* program's version 17 statement reports the requirement clearly
+* embedded java: blocks need Stata 17; Stata 16 stops reading here and uses the
+* same class from aiworkflow.jar (javacall, see the program above)
 if c(stata_version) < 17 exit
 
 java:

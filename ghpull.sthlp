@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.0.1  03dec2026}{...}
+{* *! version 1.1.0  03dec2026}
 {vieweralsosee "ghlog" "help ghlog"}{...}
 {vieweralsosee "aiworkflow" "help aiworkflow"}{...}
 {title:Title}
@@ -92,6 +92,12 @@ in PERSONAL is found before the installed one. Later versions of {cmd:ghpull}
 itself can be pulled with {cmd:ghpull ado/ghpull/, repo(...) dir("`c(sysdir_personal)'") match(ghpull.*)};
 they are used after {cmd:program drop ghpull}.
 
+{pstd}
+{bf:Java plugins (.jar).} When a pulled file is a {cmd:.jar}, {cmd:ghpull} notes it: a Java plugin
+called with {helpb javacall} keeps its old classes until you type {cmd:discard}. On Windows a jar that
+has been used is also locked, so {cmd:ghpull} cannot overwrite it (error 603) until you type {cmd:discard}.
+This also applies to {cmd:aiworkflow.jar} itself on Stata 16.
+
 
 {title:Examples}
 
@@ -144,7 +150,26 @@ Barna Szabó-Söderberg{break}
 {ul:barna.szabo@ki.se}
 {p_end}
 
-{pstd}Uses Stata's built-in Java (Stata 17 or later).{p_end}
+{pstd}Uses Stata's built-in Java (Stata 16 or later; see {help ghpull##stata16:Stata 16 compatibility}).{p_end}
+
+
+{marker stata16}{...}
+{title:Stata 16 compatibility}
+
+{pstd}
+On Stata 17 and later, {cmd:ghpull} runs its Java code from the embedded {cmd:java:} block
+of the ado-file. Stata 16 has no embedded Java, so there it calls the same Java code from the
+plugin {cmd:aiworkflow.jar} (installed with the {helpb aiworkflow} package) through {helpb javacall}.
+This plugin route was tested on Stata 19 by forcing it, but compatibility with Stata 16 itself is
+{bf:assumed, not confirmed}: it has not been tested on a Stata 16 installation.
+
+{pstd}
+On Windows, Stata keeps {cmd:aiworkflow.jar} locked once a command has used it, so updating
+or uninstalling the package can fail with error 608. Type {cmd:discard} first, or restart Stata.
+
+{pstd}
+Feedback on whether {cmd:ghpull} works on Stata 16, or what goes wrong there, is much appreciated:
+please write to {ul:barna.szabo@ki.se}.
 
 
 {title:AI disclosure}

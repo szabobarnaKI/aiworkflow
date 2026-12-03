@@ -1,8 +1,8 @@
-*! version 2.1.0  16nov2026
+*! version 2.2.0  03dec2026
 *! alarm: play a notification sound (works even when Windows system sounds are off)
 *! Plays .wav files with Stata's built-in Java (javax.sound); no PowerShell.
 program define alarm, rclass
-    version 17
+    version 16
 
     * repetitions may be given as  alarm 3  or  alarm, repeat(3)
     syntax [anything(name=nrep id="number of repetitions")] ///
@@ -128,13 +128,39 @@ program define alarm, rclass
     local alj_wait   = cond("`wait'" == "", 1, 0)
     local alj_rc     "677"
 
-    java: AlarmPlayer.run();
+    * Java: embedded java: block on Stata 17+; on Stata 16 the same class from
+    * aiworkflow.jar via javacall ($AIWORKFLOW_SIMVERSION simulates a version)
+    local awv = c(stata_version)
+    if "$AIWORKFLOW_SIMVERSION" != "" local awv = real("$AIWORKFLOW_SIMVERSION")
+    if `awv' < 17 {
+        capture findfile aiworkflow.jar
+        if _rc {
+            di as err "alarm: Stata 16 needs the Java plugin aiworkflow.jar on the adopath;"
+            di as err "reinstall the package: net install aiworkflow, from(...) replace"
+            exit 601
+        }
+        else {
+            capture noisily javacall AlarmPlayer run16, jars(aiworkflow.jar)
+            if _rc {
+                local rc = _rc
+                di as err "alarm: the Java plugin aiworkflow.jar could not be run (rc `rc')"
+                exit `rc'
+            }
+        }
+    }
+    else {
+        java: AlarmPlayer.run();
+    }
     if `alj_rc' != 0 exit `alj_rc'
 
     return local file   `"`file'"'
     return scalar repeat = `repeat'
     return scalar delay  = `delay'
 end
+
+* embedded java: blocks need Stata 17; Stata 16 stops reading here and uses the
+* same class from aiworkflow.jar (javacall, see the program above)
+if c(stata_version) < 17 exit
 
 java:
 import com.stata.sfi.*;

@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 2.1.0  16nov2026}{...}
+{* *! version 2.2.0  03dec2026}
 {vieweralsosee "ntfy" "help ntfy"}{...}
 {vieweralsosee "aiworkflow" "help aiworkflow"}{...}
 {title:Title}
@@ -91,7 +91,27 @@ background. Do not use it as the last command of a batch job
 {pstd}
 198 invalid number of repetitions or {opt delay()}; 601 sound file not found;
 498 the file cannot be played (not a supported .wav); 677 other Java errors.
-Requires Stata 17 or later and Windows (sounds in {cmd:%WINDIR%\Media}).
+Requires Stata 16 or later (Stata 16: see {help alarm##stata16:Stata 16 compatibility}) and Windows
+(sounds in {cmd:%WINDIR%\Media}).
+
+
+{marker stata16}{...}
+{title:Stata 16 compatibility}
+
+{pstd}
+On Stata 17 and later, {cmd:alarm} runs its Java code from the embedded {cmd:java:} block
+of the ado-file. Stata 16 has no embedded Java, so there it calls the same Java code from the
+plugin {cmd:aiworkflow.jar} (installed with the {helpb aiworkflow} package) through {helpb javacall}.
+This plugin route was tested on Stata 19 by forcing it, but compatibility with Stata 16 itself is
+{bf:assumed, not confirmed}: it has not been tested on a Stata 16 installation.
+
+{pstd}
+On Windows, Stata keeps {cmd:aiworkflow.jar} locked once a command has used it, so updating
+or uninstalling the package can fail with error 608. Type {cmd:discard} first, or restart Stata.
+
+{pstd}
+Feedback on whether {cmd:alarm} works on Stata 16, or what goes wrong there, is much appreciated:
+please write to {ul:barna.szabo@ki.se}.
 
 
 {title:AI disclosure}

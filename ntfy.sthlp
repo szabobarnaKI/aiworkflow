@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.0.3  03dec2026}{...}
+{* *! version 1.1.0  03dec2026}
 {vieweralsosee "aiworkflow" "help aiworkflow"}{...}
 {viewerjumpto "Syntax" "ntfy##syntax"}{...}
 {viewerjumpto "Description" "ntfy##description"}{...}
@@ -164,6 +164,25 @@ the full list see
 {pstd}
 On the public server anyone who knows the topic name can read its messages,
 so use a hard-to-guess name and do not send confidential data.
+
+
+{marker stata16}{...}
+{title:Stata 16 compatibility}
+
+{pstd}
+On Stata 17 and later, {cmd:ntfy} runs its Java code from the embedded {cmd:java:} block
+of the ado-file. Stata 16 has no embedded Java, so there it calls the same Java code from the
+plugin {cmd:aiworkflow.jar} (installed with the {helpb aiworkflow} package) through {helpb javacall}.
+This plugin route was tested on Stata 19 by forcing it, but compatibility with Stata 16 itself is
+{bf:assumed, not confirmed}: it has not been tested on a Stata 16 installation.
+
+{pstd}
+On Windows, Stata keeps {cmd:aiworkflow.jar} locked once a command has used it, so updating
+or uninstalling the package can fail with error 608. Type {cmd:discard} first, or restart Stata.
+
+{pstd}
+Feedback on whether {cmd:ntfy} works on Stata 16, or what goes wrong there, is much appreciated:
+please write to {ul:barna.szabo@ki.se}.
 
 
 {marker ai}{...}
