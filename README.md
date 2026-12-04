@@ -35,7 +35,7 @@ Requires Stata 16 or later (`alarm`: Windows only).
 
 ### Stata 16 compatibility (assumed, not confirmed)
 
-On Stata 17 and later the commands run their Java code from the embedded `java:` blocks of the ado-files. Stata 16 has no embedded Java, so there they call the same Java code from the plugin `aiworkflow.jar` (installed with the package) through `javacall`. This route was tested on Stata 19 by forcing it, but not on a Stata 16 installation. Feedback on whether the commands work on Stata 16, or what goes wrong there, is much appreciated: barna.szabo@ki.se.
+On Stata 17 and later the commands run their Java code from the embedded `java:` blocks of the ado-files. Stata 16 has no embedded Java, so there they call the same Java code from the plugin `aiworkflow.jar` (installed with the package) through `javacall`. This route was tested on Stata 19 by forcing it, but not on a Stata 16 installation. Feedback on whether the commands work on Stata 16, or what goes wrong there, is much appreciated through the [feedback page](https://szabobarnaki.github.io/how_to_use_an_ai/feedback.html) of my website.
 
 On Windows, Stata keeps `aiworkflow.jar` locked once a command has used it, so updating or uninstalling the package can fail with error 608. Type `discard` first, or restart Stata.
 
@@ -99,4 +99,4 @@ These commands were developed using substantial work from Claude AI (Anthropic),
 
 ## Author
 
-Barna Szabó-Söderberg, Karolinska Institutet, barna.szabo@ki.se
+Barna Szabó-Söderberg, Karolinska Institutet. Questions and feedback: [feedback page](https://szabobarnaki.github.io/how_to_use_an_ai/feedback.html).
