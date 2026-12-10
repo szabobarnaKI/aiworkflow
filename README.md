@@ -7,7 +7,7 @@ Code written by an AI assistant goes to a GitHub repository; `ghpull` brings it 
 | Command | Version | What it does |
 |---|---|---|
 | `ghpull` | 1.1.0 | download updated files from a (private) GitHub repository, reload the commands, optionally run a do-file |
-| `ghlog`  | 1.1.0 | upload a log, or any other file, to a GitHub repository |
+| `ghlog`  | 1.2.0 | upload a log, or any other file, to a GitHub repository; `rc()` marks the file name as passed (`_ok`) or failed (`_rc#`) |
 | `ntfy`   | 1.1.0 | send a push notification to your phone through [ntfy](https://ntfy.sh) |
 | `alarm`  | 2.2.0 | play a sound on the computer, even when Windows system sounds are off |
 
@@ -66,8 +66,9 @@ do test_mycmd.do
 The end of `test_mycmd.do`:
 
 ```stata
+local rc = _rc                 // return code of the tests (capture noisily { ... } above)
 log close tlog
-capture noisily ghlog using "test_mycmd.log", repo(owner/repo) path(logs/mycmd/)
+capture noisily ghlog using "test_mycmd.log", repo(owner/repo) path(logs/mycmd/) rc(`rc')
 ntfy "test_mycmd finished", topic(my_hard_to_guess_topic)
 alarm, sound(chimes)
 ```
@@ -76,6 +77,7 @@ Other examples:
 
 ```stata
 ghlog using results.log, repo(owner/repo)                 // -> logs/results_<timestamp>.log
+ghlog using results.log, repo(owner/repo) rc(0)           // -> logs/results_<timestamp>_ok.log
 ghpull ado/mycmd/mycmd.ado, repo(owner/repo) branch(dev)  // a single file from a branch
 ntfy "Bootstrap finished", topic(my_topic) tags(white_check_mark)
 alarm 3, sound(tada)                                     // play 3 times

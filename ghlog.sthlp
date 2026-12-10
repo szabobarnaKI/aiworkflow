@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.1.0  03dec2026}
+{* *! version 1.2.0  10dec2026}
 {vieweralsosee "ghpull" "help ghpull"}{...}
 {vieweralsosee "aiworkflow" "help aiworkflow"}{...}
 {title:Title}
@@ -23,6 +23,7 @@
 {synopt:{opt branch(string)}}branch; default is the repository's default branch{p_end}
 {synopt:{opt message(string)}}commit message; default {cmd:ghlog: }{it:path}{p_end}
 {synopt:{opt token:file(filename)}}file holding the token; default {cmd:~/.ghlog_token}{p_end}
+{synopt:{opt rc(#)}}return code of the run; adds {cmd:_ok} ({it:#} = 0) or {cmd:_rc}{it:#} to the file name{p_end}
 {synoptline}
 
 
@@ -44,9 +45,17 @@ Where the file lands:
 {p2col:{opt path(dir/new.ext)}}exactly that path{p_end}
 
 {pstd}
+With {opt rc(#)}, {cmd:ghlog} adds the outcome of the run to the names in the first four rows, just before the
+extension: {cmd:_ok} when {it:#} is 0, otherwise {cmd:_rc}{it:#}, for example
+{cmd:logs/mycmd/test_mycmd_20261210_074512_ok.log} or {cmd:..._rc198.log}. A file listing then
+shows which runs failed without opening them. Pass the return code that the do-file will exit
+with, for example {cmd:rc(`rc')}. An empty {opt rc()} adds nothing. With {opt path(dir/new.ext)}
+the name is used as given.
+
+{pstd}
 Without {opt replace}, uploading to a path that already exists fails with
-HTTP 422, so nothing is overwritten by accident. Every upload is a commit,
-so earlier versions remain in the repository history.
+HTTP 422, so nothing is overwritten by accident. Every upload is a commit, so earlier versions remain in the repository
+history.
 
 {pstd}
 Close the log ({cmd:log close}) before uploading it. Use {cmd:log using} ...{cmd:, text}
@@ -67,8 +76,8 @@ point to another file with {opt tokenfile()}. Alternatively set environment
 variable {cmd:GHLOG_TOKEN}. Never put the token inside a do-file, ado-file
 or the repository.{p_end}
 
-{phang}3. Install the {helpb aiworkflow} package, which contains {cmd:ghlog},
-or put {cmd:ghlog.ado} and {cmd:ghlog.sthlp} in your PERSONAL ado folder
+{phang}3. Install the {helpb aiworkflow} package, which contains {cmd:ghlog}, or put {cmd:ghlog.ado} and
+{cmd:ghlog.sthlp} in your PERSONAL ado folder
 ({cmd:sysdir}). Do not keep both: a copy in PERSONAL is found before the
 installed one.{p_end}
 
@@ -80,6 +89,12 @@ installed one.{p_end}
 {phang2}{cmd:. * ... run tests ...}{p_end}
 {phang2}{cmd:. log close}{p_end}
 {phang2}{cmd:. ghlog using stcoxem_test.log, repo(myname/stata-logs)}{p_end}
+
+{pstd}At the end of a test do-file: mark the log as passed or failed{p_end}
+{phang2}{cmd:. local rc = _rc}{p_end}
+{phang2}{cmd:. log close}{p_end}
+{phang2}{cmd:. capture noisily ghlog using stcoxem_test.log, repo(myname/stata-logs) path(logs/stcoxem/) rc(`rc')}{p_end}
+{phang2}{cmd:. exit `rc'}{p_end}
 
 {pstd}Keep one rolling copy of the latest log{p_end}
 {phang2}{cmd:. ghlog using stcoxem_test.log, repo(myname/stata-logs) path(latest/) replace}{p_end}
@@ -98,6 +113,7 @@ installed one.{p_end}
 {synopt:{cmd:r(url)}}web address of the uploaded file{p_end}
 {synopt:{cmd:r(path)}}path of the file in the repository{p_end}
 {synopt:{cmd:r(repo)}}repository{p_end}
+{synopt:{cmd:r(status)}}{cmd:ok} or {cmd:rc}{it:#} with {opt rc()}; empty otherwise{p_end}
 
 
 {title:Troubleshooting}
@@ -105,8 +121,8 @@ installed one.{p_end}
 {pstd}
 HTTP 401: token wrong or expired. HTTP 403: token lacks Contents write
 access to this repository. HTTP 404: repository, branch or folder name
-wrong, or the token cannot see the repository. HTTP 422: the file exists;
-add {opt replace}. Connection errors: the network or a proxy blocks
+wrong, or the token cannot see the repository. HTTP 422: the file exists; add {opt replace}. Connection errors: the
+network or a proxy blocks
 api.github.com; ask IT to allow outbound HTTPS to that address.
 
 {pstd}
@@ -116,8 +132,7 @@ Files above roughly 50 MB may be rejected by GitHub.
 {title:Return codes}
 
 {pstd}
-198 bad {opt repo()} or empty token; 601 file to upload or token not found;
-677 HTTP or network errors.
+198 bad {opt repo()} or {opt rc()}, or empty token; 601 file to upload or token not found; 677 HTTP or network errors.
 
 
 {marker stata16}{...}
@@ -126,8 +141,8 @@ Files above roughly 50 MB may be rejected by GitHub.
 {pstd}
 On Stata 17 and later, {cmd:ghlog} runs its Java code from the embedded {cmd:java:} block
 of the ado-file. Stata 16 has no embedded Java, so there it calls the same Java code from the
-plugin {cmd:aiworkflow.jar} (installed with the {helpb aiworkflow} package) through {helpb javacall}.
-This plugin route was tested on Stata 19 by forcing it, but compatibility with Stata 16 itself is
+plugin {cmd:aiworkflow.jar} (installed with the {helpb aiworkflow} package) through {helpb javacall}. This plugin route
+was tested on Stata 19 by forcing it, but compatibility with Stata 16 itself is
 {bf:assumed, not confirmed}: it has not been tested on a Stata 16 installation.
 
 {pstd}
@@ -135,8 +150,8 @@ On Windows, Stata keeps {cmd:aiworkflow.jar} locked once a command has used it, 
 or uninstalling the package can fail with error 608. Type {cmd:discard} first, or restart Stata.
 
 {pstd}
-Feedback on whether {cmd:ghlog} works on Stata 16, or what goes wrong there, is much appreciated:
-please write to {ul:barna.szabo@ki.se}.
+Feedback on whether {cmd:ghlog} works on Stata 16, or what goes wrong there, is much appreciated: please write to
+{ul:barna.szabo@ki.se}.
 
 
 {title:AI disclosure}

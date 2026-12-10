@@ -1,17 +1,49 @@
-*! version 1.1.0  03dec2026
+*! version 1.2.0  10dec2026
 *! ghlog: upload a file (e.g. a Stata log) to a GitHub repository
 *! Uses Stata's built-in Java (no PowerShell, Python or git needed)
 
 program define ghlog, rclass
     version 16
     syntax using/ , REPO(string) [ PATH(string) BRANCH(string) ///
-        MESSAGE(string) TOKENfile(string) REPLACE ]
+        MESSAGE(string) TOKENfile(string) REPLACE RC(string) ]
 
     * --- checks ---------------------------------------------------------
     confirm file `"`using'"'
     if !regexm(`"`repo'"', "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$") {
         di as err "repo() must have the form {it:owner/repository}"
         exit 198
+    }
+
+    * --- rc(): run status in the file name (_ok or _rc#) ------------------
+    * The name is built here and handed to Java as an exact path, so the Java
+    * code (and aiworkflow.jar for Stata 16) is the same as in 1.1.0.
+    local status ""
+    if `"`rc'"' != "" {
+        capture confirm integer number `rc'
+        if _rc {
+            di as err "rc() must be a nonnegative integer (the return code of the run)"
+            exit 198
+        }
+        if `rc' < 0 {
+            di as err "rc() must be a nonnegative integer (the return code of the run)"
+            exit 198
+        }
+        local status = cond(`rc' == 0, "ok", "rc" + string(`rc'))
+        local p = subinstr(`"`path'"', "\", "/", .)
+        if `"`p'"' == "" | substr(`"`p'"', -1, 1) == "/" {
+            local fn = subinstr(`"`using'"', "\", "/", .)
+            mata: st_local("fn", pathbasename(st_local("fn")))
+            mata: st_local("ext", pathsuffix(st_local("fn")))
+            local base = substr(`"`fn'"', 1, strlen(`"`fn'"') - strlen(`"`ext'"'))
+            if "`replace'" == "" {
+                local d = string(date(c(current_date), "DMY"), "%tdCCYYNNDD")
+                local t = subinstr(c(current_time), ":", "", .)
+                local base `"`base'_`d'_`t'"'
+                if `"`p'"' == "" local p "logs/"
+            }
+            local path `"`p'`base'_`status'`ext'"'
+        }
+        else di as txt "(ghlog: path() names the file itself, so rc() is not added to it)"
     }
 
     * --- hand everything to Java through locals --------------------------
@@ -60,6 +92,7 @@ program define ghlog, rclass
     return local url      `"`ghl_url'"'
     return local path     `"`ghl_repopath'"'
     return local repo     `"`repo'"'
+    return local status   `"`status'"'
 end
 
 * embedded java: blocks need Stata 17; Stata 16 stops reading here and uses the

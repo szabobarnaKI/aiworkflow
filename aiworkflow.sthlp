@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.2.0  03dec2026}
+{* *! version 1.3.0  10dec2026}
 {vieweralsosee "ghpull" "help ghpull"}{...}
 {vieweralsosee "ghlog" "help ghlog"}{...}
 {vieweralsosee "ntfy" "help ntfy"}{...}
@@ -13,7 +13,8 @@
 {title:Commands}
 
 {synoptset 12}{...}
-{synopt:{helpb ghpull}}download updated files from a (private) GitHub repository, reload the commands, optionally run a do-file{p_end}
+{synopt:{helpb ghpull}}download updated files from a (private) GitHub repository, reload the commands, optionally run a
+do-file{p_end}
 {synopt:{helpb ghlog}}upload a log (or any file) to a GitHub repository{p_end}
 {synopt:{helpb ntfy}}send a push notification to a phone through ntfy (https://ntfy.sh){p_end}
 {synopt:{helpb alarm}}play a sound on the computer, even when Windows system sounds are off (Windows){p_end}
@@ -34,8 +35,8 @@ own computer:
 
 {pstd}
 All commands use Stata's built-in Java, so no git, curl, PowerShell or Python
-is needed (Stata 16 or later; see {help aiworkflow##stata16:Stata 16 compatibility}).
-{cmd:ghpull} and {cmd:ghlog} share one GitHub token (environment
+is needed (Stata 16 or later; see {help aiworkflow##stata16:Stata 16 compatibility}). {cmd:ghpull} and {cmd:ghlog} share
+one GitHub token (environment
 variable {cmd:GHLOG_TOKEN} or the file {cmd:~/.ghlog_token}); see
 {help ghlog##setup:the setup in help ghlog}.
 
@@ -45,7 +46,8 @@ variable {cmd:GHLOG_TOKEN} or the file {cmd:~/.ghlog_token}); see
 {pstd}From a public GitHub repository or a local folder holding the package files:{p_end}
 
 {phang2}{cmd:. net install aiworkflow, from("}{it:url_or_folder}{cmd:") replace}{p_end}
-{phang2}{cmd:. net get aiworkflow, from("}{it:url_or_folder}{cmd:")}{space 4}(copies {cmd:run_template.do} to the working directory){p_end}
+{phang2}{cmd:. net get aiworkflow, from("}{it:url_or_folder}{cmd:")}{space 4}(copies {cmd:run_template.do} to the
+working directory){p_end}
 
 {pstd}
 If you copied {cmd:ghpull}, {cmd:ghlog}, {cmd:ntfy} or {cmd:alarm} into your PERSONAL folder
@@ -67,7 +69,7 @@ Keep a small runner on your computer and rerun it after each round of fixes
 {pstd}and end the test do-file with{p_end}
 
 {phang2}{cmd:log close tlog}{p_end}
-{phang2}{cmd:capture noisily ghlog using "test_mycmd.log", repo(owner/repo) path(logs/mycmd/)}{p_end}
+{phang2}{cmd:capture noisily ghlog using "test_mycmd.log", repo(owner/repo) path(logs/mycmd/) rc(`rc')}{p_end}
 {phang2}{cmd:ntfy "test_mycmd finished, rc=`rc'", topic(}{it:your_topic}{cmd:)}{p_end}
 {phang2}{cmd:alarm, sound(chimes)}{p_end}
 
@@ -78,8 +80,8 @@ Keep a small runner on your computer and rerun it after each round of fixes
 {pstd}
 On Stata 17 and later, the commands run their Java code from the embedded {cmd:java:} blocks
 of their ado-files. Stata 16 has no embedded Java, so there they call the same Java code from the
-plugin {cmd:aiworkflow.jar} (installed with this package) through {helpb javacall}.
-This plugin route was tested on Stata 19 by forcing it, but compatibility with Stata 16 itself is
+plugin {cmd:aiworkflow.jar} (installed with this package) through {helpb javacall}. This plugin route was tested on
+Stata 19 by forcing it, but compatibility with Stata 16 itself is
 {bf:assumed, not confirmed}: it has not been tested on a Stata 16 installation.
 
 {pstd}
@@ -87,8 +89,8 @@ On Windows, Stata keeps {cmd:aiworkflow.jar} locked once a command has used it, 
 or uninstalling the package can fail with error 608. Type {cmd:discard} first, or restart Stata.
 
 {pstd}
-Feedback on whether the commands work on Stata 16, or what goes wrong there, is much appreciated:
-please write to {ul:barna.szabo@ki.se}.
+Feedback on whether the commands work on Stata 16, or what goes wrong there, is much appreciated: please write to
+{ul:barna.szabo@ki.se}.
 
 
 {title:AI disclosure}
