@@ -89,7 +89,7 @@ runner do-file instead (see the examples).
 {cmd:ghpull}, or copy {cmd:ghpull.ado} and {cmd:ghpull.sthlp} once by hand
 into your PERSONAL folder (see {cmd:sysdir}); do not keep both, because a copy
 in PERSONAL is found before the installed one. Later versions of {cmd:ghpull}
-itself can be pulled with {cmd:ghpull ado/ghpull/, repo(...) dir("`c(sysdir_personal)'") match(ghpull.*)};
+itself can be pulled with {cmd:ghpull ado/aiworkflow/, repo(...) dir("`c(sysdir_personal)'") match(ghpull.*)};
 they are used after {cmd:program drop ghpull}.
 
 {pstd}

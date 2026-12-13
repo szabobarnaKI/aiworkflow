@@ -4,7 +4,9 @@ d
 d {cmd:ghpull} downloads updated files from a (private) GitHub repository and
 d reloads the commands; {cmd:ghlog} uploads logs and other files to GitHub;
 d {cmd:ntfy} sends a push notification to a phone when a run finishes;
-d {cmd:alarm} plays a sound on the computer (Windows), even with system sounds off.
+d {cmd:alarm} plays a sound on the computer (Windows), even with system sounds off;
+d {cmd:ghrun} runs a job do-file from GitHub in a separate batch Stata;
+d {cmd:awtest} is a test harness for test do-files.
 d All use Stata's built-in Java: no git, curl, PowerShell or Python needed.
 d
 d After installing, type {cmd:help aiworkflow}. The runner template is an
@@ -14,7 +16,7 @@ d Program by Barna Szabó-Söderberg, Karolinska Institutet (barna.szabo@ki.se)
 d Developed using substantial work from Claude AI (Anthropic), with human supervision.
 d Requires: Stata 16 or later (alarm: also Windows). Stata 16 support is assumed,
 d not confirmed: on Stata 16 the commands use the Java plugin aiworkflow.jar.
-d Distribution-Date: 20261210
+d Distribution-Date: 20261211
 f aiworkflow.sthlp
 f ghpull.ado
 f ghpull.sthlp
@@ -24,5 +26,10 @@ f ntfy.ado
 f ntfy.sthlp
 f alarm.ado
 f alarm.sthlp
+f ghrun.ado
+f ghrun.sthlp
+F ghrun_job.do
+f awtest.ado
+f awtest.sthlp
 f aiworkflow.jar
 f run_template.do

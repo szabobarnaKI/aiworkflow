@@ -10,8 +10,10 @@ Code written by an AI assistant goes to a GitHub repository; `ghpull` brings it 
 | `ghlog`  | 1.2.0 | upload a log, or any other file, to a GitHub repository; `rc()` marks the file name as passed (`_ok`) or failed (`_rc#`) |
 | `ntfy`   | 1.1.0 | send a push notification to your phone through [ntfy](https://ntfy.sh) |
 | `alarm`  | 2.2.0 | play a sound on the computer, even when Windows system sounds are off |
+| `ghrun`  | 1.0.0 | pull a job do-file (`jobs/<job>/next.do`) from GitHub, run it in a separate batch Stata, print a one-line result |
+| `awtest` | 1.0.0 | test harness for test do-files: one result line per test, a summary block, upload with `ghlog` |
 
-All four use Stata's built-in Java, so you don't need git, curl, PowerShell or Python.
+All of them use Stata's built-in Java, so you don't need git, curl, PowerShell or Python.
 
 ## Install
 
@@ -54,7 +56,48 @@ Never put the token in a do-file, an ado-file or a repository. `ghpull` can read
 
 ## Quick start
 
-A runner do-file kept on your computer and rerun after each round of fixes:
+**With ghrun and awtest (1.4.0).** Put the defaults in your `profile.do`:
+
+```stata
+global GHRUN_REPO "owner/repo"
+global GHRUN_ROOT "C:/work"
+```
+
+The assistant pushes a job file `jobs/mycmd/next.do` to the repository, for example
+
+```stata
+local repo : environment GHRUN_REPO
+ghpull ado/mycmd/, repo(`repo') match(mycmd*.ado mycmd*.sthlp test_mycmd.do)
+adopath ++ "`c(pwd)'"
+do test_mycmd.do
+```
+
+and each round you type the same line:
+
+```stata
+ghrun mycmd
+```
+
+The job runs in a fresh batch Stata (no taskbar icon on Windows), so nothing from your session leaks into it, and you
+get one line back, e.g. `ghrun mycmd: rc 9 | 18/20 passed, failed: 3 7 | 41 s | logs/mycmd/mycmd_test_..._rc9.log`.
+`ghrun` starts only when you type it; Break stops the job and everything it started.
+
+The test do-file uses `awtest`:
+
+```stata
+program define t1
+    sysuse auto, clear
+    mycmd price weight
+    assert r(N) == 74
+end
+awtest begin mycmd, topic(my_hard_to_guess_topic)   // log; ntfy if the run takes 10+ minutes
+which mycmd
+awtest run 1 t1
+awtest run 2 rcof "mycmd, badoption" == 198
+awtest end                                          // summary block, upload with ghlog, exit 9 if a test failed
+```
+
+**Without ghrun.** A runner do-file kept on your computer and rerun after each round of fixes:
 
 ```stata
 * run_mycmd.do
@@ -84,16 +127,18 @@ alarm 3, sound(tada)                                     // play 3 times
 alarm, list                                              // available Windows sounds
 ```
 
-See `help ghpull`, `help ghlog`, `help ntfy` and `help alarm` for all options and stored results.
+See `help ghpull`, `help ghlog`, `help ghrun`, `help awtest`, `help ntfy` and `help alarm` for all options and stored results.
 
 ## Files
 
-- `ghpull`, `ghlog`, `ntfy`, `alarm`: `.ado` and `.sthlp` files for each command
+- `ghpull`, `ghlog`, `ghrun`, `awtest`, `ntfy`, `alarm`: `.ado` and `.sthlp` files for each command
+- `ghrun_job.do`: installed with `ghrun`; it runs `next.do` inside the batch Stata
 - `aiworkflow.sthlp`: overview help file
 - `run_template.do`: runner template (ancillary; get it with `net get`)
 - `aiworkflow.jar`: Java plugin used on Stata 16 only (built from the ado-files' `java:` blocks, Java 8 bytecode; the build file `aiworkflow-jar.txt` inside lists the source versions)
 - `jar/AwProbe.java`: source of the jar's one extra class (diagnostics); all other classes come from the `java:` blocks
 - `aiworkflow.pkg`, `stata.toc`: package files for `net install`
+- `aiworkflow.pdf`: the help files as a PDF (version 1.2.0 text; to be updated)
 
 ## AI disclosure
 

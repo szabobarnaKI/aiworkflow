@@ -1,9 +1,11 @@
 {smcl}
-{* *! version 1.3.0  10dec2026}
+{* *! version 1.4.0  11dec2026}
 {vieweralsosee "ghpull" "help ghpull"}{...}
 {vieweralsosee "ghlog" "help ghlog"}{...}
 {vieweralsosee "ntfy" "help ntfy"}{...}
 {vieweralsosee "alarm" "help alarm"}{...}
+{vieweralsosee "ghrun" "help ghrun"}{...}
+{vieweralsosee "awtest" "help awtest"}{...}
 {title:Title}
 
 {phang}
@@ -18,6 +20,8 @@ do-file{p_end}
 {synopt:{helpb ghlog}}upload a log (or any file) to a GitHub repository{p_end}
 {synopt:{helpb ntfy}}send a push notification to a phone through ntfy (https://ntfy.sh){p_end}
 {synopt:{helpb alarm}}play a sound on the computer, even when Windows system sounds are off (Windows){p_end}
+{synopt:{helpb ghrun}}pull a job do-file from GitHub, run it in a separate batch Stata, show a one-line result{p_end}
+{synopt:{helpb awtest}}test harness for test do-files: one result line per test, a summary block, upload{p_end}
 {p2colreset}{...}
 
 
@@ -32,6 +36,11 @@ own computer:
 {phang2}2. A test do-file runs and writes a log.{p_end}
 {phang2}3. {cmd:ghlog} uploads the log, so it can be read without copying it by hand.{p_end}
 {phang2}4. {cmd:ntfy} tells your phone, and {cmd:alarm} tells you in the room, that a long run has finished.{p_end}
+
+{pstd}
+{cmd:ghrun} does steps 1 to 3 with one command that never changes ({cmd:ghrun mycmd}): it runs the job file
+{cmd:jobs/mycmd/next.do} from the repository in a fresh batch Stata and prints a one-line result. {cmd:awtest}
+gives test do-files a common structure, so every log ends with the same summary block.
 
 {pstd}
 All commands use Stata's built-in Java, so no git, curl, PowerShell or Python
@@ -54,6 +63,17 @@ If you copied {cmd:ghpull}, {cmd:ghlog}, {cmd:ntfy} or {cmd:alarm} into your PER
 earlier, delete those copies: PERSONAL is searched before PLUS, so an old copy
 there would be used instead of the installed one. {cmd:which ghpull} shows
 which file Stata uses.
+
+
+{title:Example: ghrun and awtest}
+
+{pstd}With {cmd:global GHRUN_REPO "owner/repo"} and {cmd:global GHRUN_ROOT "C:/work"} in {cmd:profile.do}, each
+round is{p_end}
+
+{phang2}{cmd:. ghrun mycmd}{p_end}
+
+{pstd}where {cmd:jobs/mycmd/next.do} in the repository pulls the files and runs the test do-file, and the test
+do-file is built with {cmd:awtest begin}, {cmd:awtest run} and {cmd:awtest end}; see {helpb ghrun} and {helpb awtest}.
 
 
 {title:Example: a runner do-file}
