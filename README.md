@@ -138,7 +138,7 @@ See `help ghpull`, `help ghlog`, `help ghrun`, `help awtest`, `help ntfy` and `h
 - `aiworkflow.jar`: Java plugin used on Stata 16 only (built from the ado-files' `java:` blocks, Java 8 bytecode; the build file `aiworkflow-jar.txt` inside lists the source versions)
 - `jar/AwProbe.java`: source of the jar's one extra class (diagnostics); all other classes come from the `java:` blocks
 - `aiworkflow.pkg`, `stata.toc`: package files for `net install`
-- `aiworkflow.pdf`: the help files as a PDF (version 1.2.0 text; to be updated)
+- `aiworkflow.pdf`: all help files of the package as one PDF (1.4.0)
 
 ## AI disclosure
 
