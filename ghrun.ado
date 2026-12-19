@@ -1,4 +1,4 @@
-*! version 1.0.0  11dec2026
+*! version 1.0.1  19dec2026
 *! ghrun: pull a job do-file from GitHub, run it in a separate batch Stata
 *! and print a one-line result
 
@@ -71,7 +71,10 @@ program define ghrun, rclass
         di as err "give its full path in stata(), e.g. stata(C:/Program Files/Stata19/StataMP-64.exe)"
         exit 601
     }
-    capture findfile ghrun_job.do
+    * the package's copy: the adopath without "." (from inside the job folder,
+    * "." would find the folder's own, possibly older, copy)
+    mata: st_local("apath", _grn_nodot(c("adopath")))
+    capture findfile ghrun_job.do, path(`"`apath'"')
     if _rc {
         di as err "ghrun_job.do not found on the adopath; reinstall the aiworkflow package"
         exit 601
@@ -80,7 +83,7 @@ program define ghrun, rclass
     foreach f in ghrun_done.txt ghrun_job.log ghrun_launcher.txt {
         capture erase `"`dir'/`f'"'
     }
-    mata: st_local("same", strofreal(strlower(_grn_abs(st_local("jobdo"))) == strlower(st_local("dir") + "/ghrun_job.do")))
+    mata: st_local("same", strofreal(strlower(_grn_abs(st_local("jobdo"))) == strlower(_grn_abs(st_local("dir") + "/ghrun_job.do"))))
     if !`same' copy `"`jobdo'"' `"`dir'/ghrun_job.do"', replace
 
     _grn_java start `"`exe'"' `"`flag'"' `"`dir'"' `"`job'"' `"`repo'"'
@@ -226,12 +229,37 @@ program define _grn_java
 end
 
 mata:
-// absolute path with / (relative paths against the working directory)
+// absolute path with / (relative paths against the working directory);
+// "/./" and "//" become "/" except in the first 2 characters (UNC head)
 string scalar _grn_abs(string scalar p)
 {
+    string scalar h
+
     p = subinstr(p, char(92), "/", .)
-    if (pathisabs(p)) return(p)
-    return(subinstr(c("pwd"), char(92), "/", .) + "/" + p)
+    if (!pathisabs(p)) p = subinstr(c("pwd"), char(92), "/", .) + "/" + p
+    h = substr(p, 1, 2)
+    p = substr(p, 3, .)
+    while (strpos(p, "/./") | strpos(p, "//")) {
+        p = subinstr(p, "/./", "/", .)
+        p = subinstr(p, "//", "/", .)
+    }
+    return(h + p)
+}
+
+// the adopath without its "." entries
+string scalar _grn_nodot(string scalar ap)
+{
+    string rowvector t
+    string scalar r
+    real scalar i
+
+    t = tokens(ap, ";")
+    r = ""
+    for (i = 1; i <= length(t); i++) {
+        if (t[i] == ";" | strtrim(t[i]) == ".") continue
+        r = r + (r == "" ? "" : ";") + t[i]
+    }
+    return(r)
 }
 
 // default Stata executable: the running flavour in c(sysdir_stata)

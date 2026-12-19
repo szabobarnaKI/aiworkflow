@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.0.0  11dec2026}
+{* *! version 1.0.1  19dec2026}
 {vieweralsosee "awtest" "help awtest"}{...}
 {vieweralsosee "ghpull" "help ghpull"}{...}
 {vieweralsosee "ghlog" "help ghlog"}{...}

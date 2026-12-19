@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.4.0  11dec2026}
+{* *! version 1.4.1  19dec2026}
 {vieweralsosee "ghpull" "help ghpull"}{...}
 {vieweralsosee "ghlog" "help ghlog"}{...}
 {vieweralsosee "ntfy" "help ntfy"}{...}
