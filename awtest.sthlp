@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.0.0  11dec2026}
+{* *! version 1.0.1  26dec2026}
 {vieweralsosee "ghrun" "help ghrun"}{...}
 {vieweralsosee "ghlog" "help ghlog"}{...}
 {vieweralsosee "aiworkflow" "help aiworkflow"}{...}
@@ -49,12 +49,16 @@ failed ({opt noexit}: return the results instead).{p_end}
 {pstd}The summary block is the part of the log to read first:{p_end}
 
 {phang2}{cmd:<<<SUMMARY mycmd}{p_end}
-{phang2}{cmd:Stata 19 Windows 11 Dec 2026 19:03:12; awtest 1.0.0;  3.2 min}{p_end}
+{phang2}{cmd:Stata 19 Windows 11 Dec 2026 19:03:12; awtest 1.0.1;  3.2 min}{p_end}
 {phang2}{cmd:test 1: passed 2s}{p_end}
 {phang2}{cmd:test 2: FAILED rc=9 5s n=43}{p_end}
 {phang2}{cmd:failed: 2}{p_end}
 {phang2}{cmd:adopath restored: yes}{p_end}
 {phang2}{cmd:SUMMARY>>>}{p_end}
+
+{pstd}
+{cmd:adopath restored: no} means that the tests left the ado-path changed; the next line then shows the ado-path as it
+is at the end.
 
 {pstd}
 The list of failed tests is also kept in the global {cmd:FAILS}. Tests should not use {cmd:clear all} or

@@ -11,7 +11,7 @@ Code written by an AI assistant goes to a GitHub repository; `ghpull` brings it 
 | `ntfy`   | 1.1.0 | send a push notification to your phone through [ntfy](https://ntfy.sh) |
 | `alarm`  | 2.2.0 | play a sound on the computer, even when Windows system sounds are off |
 | `ghrun`  | 1.0.1 | pull a job do-file (`jobs/<job>/next.do`) from GitHub, run it in a separate batch Stata, print a one-line result |
-| `awtest` | 1.0.0 | test harness for test do-files: one result line per test, a summary block, upload with `ghlog` |
+| `awtest` | 1.0.1 | test harness for test do-files: one result line per test, a summary block, upload with `ghlog` |
 
 All of them use Stata's built-in Java, so you don't need git, curl, PowerShell or Python.
 

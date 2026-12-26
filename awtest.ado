@@ -1,4 +1,4 @@
-*! version 1.0.0  11dec2026
+*! version 1.0.1  26dec2026
 *! awtest: test harness for Stata test do-files (begin, run, end): one log,
 *! one result line per test, a SUMMARY block, upload with ghlog
 
@@ -148,19 +148,23 @@ program define _awt_end, rclass
     local result "`npass'/`n' passed"
     if `nf' local result "`result', failed: `fails'"
     if `nskip' local result "`result', skipped: `nskip'"
-    local aprest = cond(`"`c(adopath)'"' == `"$AWTEST_AP0"', "yes", "no")
+    * compare without compound quotes: adopath ++/- can put them around every entry
+    local ap0 = subinstr(subinstr(`"$AWTEST_AP0"', char(96) + char(34), "", .), char(34) + char(39), "", .)
+    local ap1 = subinstr(subinstr(`"`c(adopath)'"', char(96) + char(34), "", .), char(34) + char(39), "", .)
+    local aprest = cond(`"`ap1'"' == `"`ap0'"', "yes", "no")
     tempname min
     scalar `min' = (clock(c(current_date) + " " + c(current_time), "DMYhms") - $AWTEST_T0) / 60000
 
     * ---- compact summary between the markers: read this block first
     di as txt _n "<<<SUMMARY `name'"
     di as txt "Stata " c(stata_version) " " c(os) " " c(current_date) " " c(current_time) ///
-        "; awtest 1.0.0; " %4.1f `min' " min"
+        "; awtest 1.0.1; " %4.1f `min' " min"
     foreach id of global AWTEST_IDS {
         di as txt "test `id': ${AWTEST_R_`id'}"
     }
     di as txt "failed: " cond(`nf', "`fails'", "none")
     di as txt "adopath restored: `aprest'"
+    if "`aprest'" == "no" di as txt `"adopath now: `ap1'"'
     di as txt "SUMMARY>>>"
     local rc = cond(`nf', 9, 0)
     capture log close awtest
