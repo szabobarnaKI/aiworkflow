@@ -1,4 +1,4 @@
-*! version 1.2.0  10dec2026
+*! version 1.2.1  26dec2026
 *! ghlog: upload a file (e.g. a Stata log) to a GitHub repository
 *! Uses Stata's built-in Java (no PowerShell, Python or git needed)
 
@@ -154,6 +154,7 @@ public class GhLog {
 
             // ---- token: env var GHLOG_TOKEN, else token file ----------
             String token = System.getenv("GHLOG_TOKEN");
+            String where = "GHLOG_TOKEN";
             if (token == null || token.trim().isEmpty()) {
                 Path tp = tokf.isEmpty()
                     ? Paths.get(System.getProperty("user.home"), ".ghlog_token")
@@ -163,12 +164,15 @@ public class GhLog {
                         + " or set environment variable GHLOG_TOKEN.");
                     return 601;
                 }
-                token = new String(Files.readAllBytes(tp), StandardCharsets.UTF_8).trim();
-            }
+                token = new String(Files.readAllBytes(tp), StandardCharsets.UTF_8)
+                    .replace("\uFEFF", "").trim();
+                where = "the token file " + tp;
+            } else token = token.trim();
             if (token.isEmpty()) {
                 SFIToolkit.errorln("GitHub token is empty.");
                 return 198;
             }
+            if (!tokenOk(token, where)) return 198;
 
             // ---- repository path: default logs/<name>_<timestamp>.<ext> --
             String fname = file.getFileName().toString();
@@ -243,6 +247,13 @@ public class GhLog {
             SFIToolkit.errorln("(check internet access to api.github.com and any proxy settings)");
             return 677;
         }
+    }
+
+    // 1 if the token can be sent: Java's own message for a malformed header would show the token
+    static boolean tokenOk(String t, String where) {
+        if (t.matches("[!-~]+")) return true;
+        SFIToolkit.errorln("ghlog: " + where + " must hold the token only: one line, without blanks.");
+        return false;
     }
 
     static HttpURLConnection open(String url, String method, String token) throws Exception {

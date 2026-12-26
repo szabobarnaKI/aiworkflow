@@ -1,4 +1,4 @@
-*! version 1.1.0  03dec2026
+*! version 1.1.1  26dec2026
 *! ghpull: download updated files from a (private) GitHub repository,
 *!         overwrite the local copies, optionally reload ados and run a do-file
 *! Uses Stata's built-in Java (no PowerShell, Python or git needed);
@@ -10,7 +10,7 @@ program define ghpull, rclass
         [ DIR(string) BRANCH(string) MATCH(string) RECursive FORCE ///
           RELOAD noMATAclear DO(string) CD TOKENfile(string) ]
 
-    di as txt "ghpull version 1.1.0"
+    di as txt "ghpull version 1.1.1"
 
     * --- checks ---------------------------------------------------------
     if !regexm(`"`repo'"', "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$") {
@@ -220,12 +220,15 @@ public class GhPull {
 
             // ---- token: env var GHLOG_TOKEN, else token file (as ghlog) ----
             token = System.getenv("GHLOG_TOKEN");
+            String where = "GHLOG_TOKEN";
             if (token == null || token.trim().isEmpty()) {
                 Path tp = tokf.isEmpty()
                     ? Paths.get(System.getProperty("user.home"), ".ghlog_token")
                     : pwd.resolve(tokf).normalize();
                 if (Files.exists(tp)) {
-                    token = new String(Files.readAllBytes(tp), StandardCharsets.UTF_8).trim();
+                    token = new String(Files.readAllBytes(tp), StandardCharsets.UTF_8)
+                        .replace("\uFEFF", "").trim();
+                    where = "the token file " + tp;
                 } else if (!tokf.isEmpty()) {
                     SFIToolkit.errorln("token file not found: " + tp);
                     return 601;
@@ -235,6 +238,7 @@ public class GhPull {
                         + " which only works for public repositories)");
                 }
             } else token = token.trim();
+            if (!token.isEmpty() && !tokenOk(token, where)) return 198;
 
             apiBase = System.getenv("GHPULL_API");
             if (apiBase == null || apiBase.trim().isEmpty()) apiBase = "https://api.github.com";
@@ -398,6 +402,13 @@ public class GhPull {
         int code = c.getResponseCode();
         if (code != 200) httpFail(code, readAll(c.getErrorStream()), p);
         return readAll(c.getInputStream());
+    }
+
+    // 1 if the token can be sent: Java's own message for a malformed header would show the token
+    static boolean tokenOk(String t, String where) {
+        if (t.matches("[!-~]+")) return true;
+        SFIToolkit.errorln("ghpull: " + where + " must hold the token only: one line, without blanks.");
+        return false;
     }
 
     static HttpURLConnection open(String url, String accept) throws Exception {

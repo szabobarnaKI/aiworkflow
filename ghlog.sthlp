@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.2.0  10dec2026}
+{* *! version 1.2.1  26dec2026}
 {vieweralsosee "ghpull" "help ghpull"}{...}
 {vieweralsosee "aiworkflow" "help aiworkflow"}{...}
 {title:Title}
@@ -132,7 +132,8 @@ Files above roughly 50 MB may be rejected by GitHub.
 {title:Return codes}
 
 {pstd}
-198 bad {opt repo()} or {opt rc()}, or empty token; 601 file to upload or token not found; 677 HTTP or network errors.
+198 bad {opt repo()} or {opt rc()}, empty token, or a token with a blank or line break in it; 601 file to upload or
+token not found; 677 HTTP or network errors.
 
 
 {marker stata16}{...}

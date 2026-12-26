@@ -6,8 +6,8 @@ Code written by an AI assistant goes to a GitHub repository; `ghpull` brings it 
 
 | Command | Version | What it does |
 |---|---|---|
-| `ghpull` | 1.1.0 | download updated files from a (private) GitHub repository, reload the commands, optionally run a do-file |
-| `ghlog`  | 1.2.0 | upload a log, or any other file, to a GitHub repository; `rc()` marks the file name as passed (`_ok`) or failed (`_rc#`) |
+| `ghpull` | 1.1.1 | download updated files from a (private) GitHub repository, reload the commands, optionally run a do-file |
+| `ghlog`  | 1.2.1 | upload a log, or any other file, to a GitHub repository; `rc()` marks the file name as passed (`_ok`) or failed (`_rc#`) |
 | `ntfy`   | 1.1.0 | send a push notification to your phone through [ntfy](https://ntfy.sh) |
 | `alarm`  | 2.2.0 | play a sound on the computer, even when Windows system sounds are off |
 | `ghrun`  | 1.0.1 | pull a job do-file (`jobs/<job>/next.do`) from GitHub, run it in a separate batch Stata, print a one-line result |
